@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ghost-blue: #00F2FF;
+  --color-blood-red: #FF0000;
+  --color-amber-warning: #FFB800;
+  
+  --background-image-ghost-gradient: radial-gradient(circle at center, var(--color-ghost-blue) 0%, transparent 70%);
+  --background-image-blood-gradient: linear-gradient(180deg, transparent 0%, var(--color-blood-red) 100%);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #000000;
+  --foreground: #ffffff;
+  --ghost-blue: #00F2FF;
+  --blood-red: #FF0000;
+  --amber-warning: #FFB800;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Noise / grain overlay ───────────────────────────────────────── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: grain-shift 8s steps(10) infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes grain-shift {
+  0%   { transform: translate(0, 0); }
+  10%  { transform: translate(-3%, -5%); }
+  20%  { transform: translate(5%, 3%); }
+  30%  { transform: translate(-4%, 6%); }
+  40%  { transform: translate(6%, -2%); }
+  50%  { transform: translate(-2%, 4%); }
+  60%  { transform: translate(4%, -6%); }
+  70%  { transform: translate(-6%, 2%); }
+  80%  { transform: translate(2%, -3%); }
+  90%  { transform: translate(-5%, 5%); }
+  100% { transform: translate(0, 0); }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── Custom scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  transition: background 0.2s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 0, 0, 0.35);
+}
+
+/* ── Ambient pulse keyframe ────────────────────────────────────────── */
+@keyframes ambient-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 0.8; transform: scale(1.06); }
+}
+
+@keyframes border-pulse-red {
+  0%, 100% { box-shadow: 0 0 12px rgba(255,0,0,0.25); }
+  50%       { box-shadow: 0 0 28px rgba(255,0,0,0.55), 0 0 6px rgba(255,0,0,0.8) inset; }
+}
+
+@keyframes border-pulse-cyan {
+  0%, 100% { box-shadow: 0 0 10px rgba(0,242,255,0.20); }
+  50%       { box-shadow: 0 0 24px rgba(0,242,255,0.50); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+/* ── Scramble flicker ──────────────────────────────────────────────── */
+@keyframes char-flicker {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@layer utilities {
+  /* Text glows */
+  .text-glow-blue {
+    text-shadow: 0 0 10px var(--ghost-blue), 0 0 20px var(--ghost-blue);
+  }
+  .text-glow-red {
+    text-shadow: 0 0 10px var(--blood-red), 0 0 20px var(--blood-red);
+  }
+  .text-glow-amber {
+    text-shadow: 0 0 10px var(--amber-warning), 0 0 20px var(--amber-warning);
+  }
+
+  /* Box glows */
+  .border-glow-blue {
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+  }
+  .border-glow-red {
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+  }
+  .border-glow-amber {
+    box-shadow: 0 0 15px rgba(255, 184, 0, 0.3);
+  }
+
+  /* Animated border pulses */
+  .pulse-border-red {
+    animation: border-pulse-red 2s ease-in-out infinite;
+  }
+  .pulse-border-cyan {
+    animation: border-pulse-cyan 2.4s ease-in-out infinite;
+  }
+
+  /* Glass */
+  .glass-dark {
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Ambient glow utility (used as bg pseudo-elements) */
+  .ambient-glow-red {
+    box-shadow: 0 0 60px rgba(255,0,0,0.08), 0 0 120px rgba(255,0,0,0.04);
+  }
+  .ambient-glow-cyan {
+    box-shadow: 0 0 60px rgba(0,242,255,0.08), 0 0 120px rgba(0,242,255,0.04);
+  }
+  .ambient-glow-amber {
+    box-shadow: 0 0 60px rgba(255,184,0,0.08), 0 0 120px rgba(255,184,0,0.04);
+  }
+
+  /* Shimmer text for loading states */
+  .text-shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.2) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Recovery panel scrollbar */
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 0, 0, 0.3);
+  }
 }
